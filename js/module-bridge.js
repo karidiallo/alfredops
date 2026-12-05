@@ -1,0 +1,7 @@
+const masterMode=new URLSearchParams(location.search).has('master');
+const host=parent.alfredBridge;
+const baseRender=render,basePersist=persist;
+function refreshShared(){if(!masterMode&&host?.master){data=host.master.get();remote=host.master.connected();client=host.master.client();} }
+render=function(){refreshShared();baseRender();};
+if(masterMode){host.master={get:()=>data,connected:()=>remote,client:()=>client,save:()=>{basePersist();host.changed(window)},settings:()=>$('#settingsBtn').click(),backup:exportData,status:()=>$('#syncLabel').textContent};persist=function(){basePersist();host.changed(window)};const orig=connect;connect=async function(){await orig();host.changed(window)};let cfg=readSaved(CFG,'{}');if(!cfg.url)localStorage.setItem(CFG,JSON.stringify({url:'https://rbejbioqkkcdtgdbujdf.supabase.co',key:'sb_publishable_fMFRAlSf18LkxzvRiJBBCQ_7wQPAZ3n'}));connect();}else{persist=function(){host.master.save();};const originalGo=go;go=function(i){if(i!==active){host.open(SECTIONS[i]);return}originalGo(i)};active=Math.max(0,SECTIONS.indexOf(new URLSearchParams(location.search).get('section')));refreshShared();host.frames.add(window);window.addEventListener('pagehide',()=>host.frames.delete(window));window.alfredRefresh=()=>{refreshShared();if(!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select'))baseRender()};window.addEventListener('focus',()=>window.alfredRefresh());}
+render();
